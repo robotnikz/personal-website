@@ -48,4 +48,4 @@ No tooling required — open `index.html` in a browser. External assets (Google 
 
 ## Social preview
 
-`previews/portfolio-preview-1.jpg` (the `og:image`) is a 1200×630 screenshot of the hero section. Regenerate it after significant design changes so link previews stay current.
+`previews/portfolio-preview-2026-11.jpg` (the `og:image`) is a 1200×630 screenshot of the hero section (rendered at 2× with the quick-facts row hidden, so the portrait card fits). Regenerate it after significant design changes or a new portrait, under a new file name - LinkedIn, WhatsApp and Facebook cache preview images by URL for days.
