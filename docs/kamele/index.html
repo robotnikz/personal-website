@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamele-Rechner</title>
+<meta name="description" content="Wie viele Kamele bist du wert? Ein paar Fragen, eine sehr wissenschaftliche Antwort.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Kamele-Rechner">
+<meta property="og:description" content="Wie viele Kamele bist du wert? Ein paar Fragen, eine sehr wissenschaftliche Antwort.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f6e3bf;
+    --sand-deep: #ecc98d;
+    --dune: #e39b4a;
+    --sunset: #d8692b;
+    --terracotta: #b4471f;
+    --earth: #5a3417;
+    --cream: #fffaf0;
+    --shadow: 0 18px 40px -18px rgba(90, 52, 23, .45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Fredoka", system-ui, sans-serif;
+    color: var(--earth);
+    background: var(--sand);
+    min-height: 100vh;
+  }
+  .scene { display: block; width: 100%; height: auto; max-height: 260px; }
+  main { max-width: 640px; margin: -40px auto 0; padding: 0 16px 48px; position: relative; }
+  @media (max-width: 600px) { main { margin-top: 12px; } }
+  .camel { width: 1.6em; height: 1.2em; vertical-align: -0.15em; fill: var(--earth); }
+  h1 .camel { fill: var(--terracotta); }
+  h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 0 0 4px; color: var(--terracotta); line-height: 1.05; }
+  .lead { margin: 0 0 24px; font-size: 1.1rem; }
+  .card {
+    background: var(--cream); border-radius: 22px; padding: 24px; box-shadow: var(--shadow);
+    border: 2px solid var(--sand-deep);
+  }
+  .progress { height: 10px; background: var(--sand); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--dune), var(--sunset)); transition: width .35s ease; }
+  .step-no { font-size: .9rem; color: var(--terracotta); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .question { font-size: 1.45rem; font-weight: 600; margin: 6px 0 4px; }
+  .hint { margin: 0 0 16px; opacity: .8; }
+  input[type=text], input[type=number] {
+    width: 100%; font: inherit; font-size: 1.2rem; padding: 14px 16px; border-radius: 14px;
+    border: 2px solid var(--sand-deep); background: #fff; color: var(--earth);
+  }
+  input:focus-visible, button:focus-visible, .option:focus-within { outline: 3px solid var(--sunset); outline-offset: 2px; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .option { position: relative; }
+  .option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .option label {
+    display: block; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--sand-deep); background: #fff;
+    cursor: pointer; transition: background .15s, border-color .15s, transform .15s; font-weight: 500;
+  }
+  .option input:checked + label { background: var(--dune); border-color: var(--sunset); color: #fff; transform: translateY(-1px); }
+  .range-row { display: flex; align-items: center; gap: 14px; }
+  input[type=range] { flex: 1; accent-color: var(--sunset); height: 32px; }
+  .range-value { min-width: 4.5ch; font-size: 1.4rem; font-weight: 600; color: var(--terracotta); text-align: right; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  button {
+    font: inherit; font-weight: 600; font-size: 1.05rem; border: 0; border-radius: 14px; padding: 12px 20px; cursor: pointer;
+  }
+  .primary { background: var(--sunset); color: #fff; box-shadow: 0 6px 0 var(--terracotta); }
+  .primary:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--terracotta); }
+  .primary:disabled { opacity: .45; cursor: not-allowed; }
+  .ghost { background: transparent; color: var(--earth); border: 2px solid var(--sand-deep); }
+  .error { color: var(--terracotta); min-height: 1.3em; margin: 8px 0 0; font-weight: 500; }
+  .result { text-align: center; }
+  .result .big { font-size: clamp(3.5rem, 16vw, 5.5rem); font-weight: 700; color: var(--sunset); line-height: 1; margin: 8px 0 0; }
+  .result .unit { font-size: 1.3rem; font-weight: 600; }
+  .tier { display: inline-block; margin: 14px 0 6px; padding: 6px 14px; border-radius: 99px; background: var(--earth); color: var(--sand); font-weight: 600; }
+  .herd { font-size: 1.5rem; line-height: 1.5; letter-spacing: 2px; margin: 12px 0; word-break: break-all; }
+  .herd small { display: block; font-size: .85rem; letter-spacing: 0; opacity: .75; }
+  .breakdown { text-align: left; list-style: none; padding: 0; margin: 18px 0 0; }
+  .breakdown li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--sand-deep); }
+  .breakdown b { color: var(--terracotta); white-space: nowrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+  footer { text-align: center; font-size: .9rem; margin-top: 26px; opacity: .8; }
+  .walk { animation: walk 9s linear infinite; }
+  @keyframes walk { from { transform: translateX(-80px); } to { transform: translateX(1280px); } }
+  @media (prefers-reduced-motion: reduce) { .walk { animation: none; transform: translateX(860px); } .progress span { transition: none; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="camel" viewBox="36 170 100 56"><path d="M40 196 c4-14 10-20 18-20 c6 0 9 6 14 6 c5 0 8-10 15-10 c8 0 10 10 15 14 l10-10 c4-4 9-2 8 3 l-6 8 c-4 6-8 8-10 12 l0 20 h-4 v-18 c-6 4-18 5-26 3 l-2 15 h-4 l-1-16 c-4 0-7-2-9-3 l-2 19 h-4 z"/></symbol>
+</svg>
+<svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd9a0"/><stop offset="1" stop-color="#f6c27c"/></linearGradient></defs>
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <circle cx="930" cy="120" r="70" fill="#fff1c9" opacity=".9"/>
+  <path d="M0 210 C 180 150 320 170 480 205 S 820 150 1000 190 S 1150 200 1200 185 V300 H0Z" fill="#eab36a"/>
+  <g class="walk">
+    <path d="M40 196 c4-14 10-20 18-20 c6 0 9 6 14 6 c5 0 8-10 15-10 c8 0 10 10 15 14 l10-10 c4-4 9-2 8 3 l-6 8 c-4 6-8 8-10 12 l0 20 h-4 v-18 c-6 4-18 5-26 3 l-2 15 h-4 l-1-16 c-4 0-7-2-9-3 l-2 19 h-4 z" fill="#5a3417"/>
+  </g>
+  <path d="M0 240 C 220 200 380 215 600 245 S 980 205 1200 235 V300 H0Z" fill="#e39b4a"/>
+  <path d="M0 272 C 260 248 520 262 760 280 S 1080 256 1200 266 V300 H0Z" fill="#f6e3bf"/>
+</svg>
+
+<main>
+  <h1>Kamele-Rechner <svg class="camel" aria-hidden="true"><use href="#camel"/></svg></h1>
+  <p class="lead">Wie viele Kamele bist du wert? Ein paar Fragen, eine streng wissenschaftliche Antwort.</p>
+
+  <section class="card" id="quiz" aria-live="polite">
+    <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+    <div class="step-no" id="stepNo"></div>
+    <div class="question" id="question"></div>
+    <p class="hint" id="hint"></p>
+    <div id="field"></div>
+    <p class="error" id="error" role="alert"></p>
+    <div class="nav">
+      <button type="button" class="ghost" id="back">Zurück</button>
+      <button type="button" class="primary" id="next">Weiter</button>
+    </div>
+  </section>
+
+  <section class="card result" id="result" hidden aria-live="polite">
+    <div id="resultName" class="question"></div>
+    <div class="big" id="count">0</div>
+    <div class="unit">Kamele</div>
+    <div class="tier" id="tier"></div>
+    <div class="herd" id="herd"></div>
+    <ul class="breakdown" id="breakdown"></ul>
+    <div class="actions">
+      <button type="button" class="primary" id="share">Ergebnis teilen</button>
+      <button type="button" class="ghost" id="again">Nochmal rechnen</button>
+    </div>
+    <p class="error" id="shareMsg"></p>
+  </section>
+
+  <footer>Nur Spaß: Menschen sind unbezahlbar – Kamele übrigens auch.<br>Deine Antworten bleiben in deinem Browser, nichts wird gespeichert oder gesendet.</footer>
+</main>
+
+<script>
+// Each question: type text | number | choice | range. Choices carry their camel value and a one-line comment for the result.
+const QUESTIONS = [
+  { id: "name", type: "text", q: "Wie heißt du?", hint: "Kamele wollen wissen, mit wem sie es zu tun haben.", placeholder: "Dein Vorname" },
+  { id: "height", type: "range", q: "Wie groß bist du?", hint: "Wichtig für die Aussicht über die Dünen.", min: 140, max: 210, value: 175, unit: "cm" },
+  { id: "eyes", type: "choice", q: "Welche Augenfarbe hast du?", hint: "Karawanen navigieren nach Augen. Behauptet zumindest dieser Rechner.", options: [
+    ["Blau", 12, "Augen so blau wie eine Oase"], ["Grün", 14, "Grün wie Palmenblätter"], ["Braun", 13, "Warm wie frische Datteln"],
+    ["Grau", 11, "Geheimnisvoll wie ein Sandsturm"], ["Bernstein", 15, "Wie Wüstensand im Sonnenuntergang"], ["Wechselt je nach Laune", 16, "Chamäleon-Bonus"] ] },
+  { id: "school", type: "choice", q: "Was ist dein höchster Schulabschluss?", hint: "Kamele sind da nicht wählerisch, aber neugierig.", options: [
+    ["Hauptschulabschluss", 15, "Anpacken statt lange reden – Gold wert in der Wüste"], ["Mittlere Reife", 14, "Solide wie ein gut gepacktes Kamel"],
+    ["Abitur", 13, "Kann die Karawane zumindest theoretisch berechnen"], ["Studium", 13, "Findet die Oase per Formel"],
+    ["Doktortitel", 12, "Dr. Kamel – klingt teuer"], ["Schule des Lebens", 17, "Abschluss mit Auszeichnung in Lebenserfahrung"] ] },
+  { id: "cook", type: "choice", q: "Wie gut kochst du?", hint: "Am Lagerfeuer trennt sich die Spreu vom Weizen.", options: [
+    ["Tiefkühlpizza-Profi", 7, "Kennt jede Backofenstufe persönlich"], ["Ehrliche Hausmannskost", 12, "Macht die ganze Karawane satt"],
+    ["Sterneküche", 15, "Couscous wie im Gourmettempel"], ["Lieferdienst auf Kurzwahl", 9, "Bringt Essen sogar in die Wüste"] ] },
+  { id: "hobby", type: "choice", q: "Was machst du am liebsten in deiner Freizeit?", hint: "Nur eine Antwort – Kamele mögen klare Verhältnisse.", options: [
+    ["Sport", 12, "Hält mit jedem Dromedar Schritt"], ["Reisen", 15, "Echtes Karawanen-Gen"], ["Musik", 11, "Sorgt für Lagerfeuerstimmung"],
+    ["Gaming", 9, "Findet jede Oase auf der Karte"], ["Garten", 13, "Kann eine Oase anlegen"], ["Serien & Sofa", 8, "Ausdauer beim Liegen – sehr kamelig"] ] },
+  { id: "coffee", type: "choice", q: "Wie lange hältst du ohne Kaffee durch?", hint: "Die Kernkompetenz eines Kamels: lange ohne Nachschub auskommen.", options: [
+    ["Keinen Vormittag", 4, "Bitte niemals ohne Thermoskanne losschicken"], ["Ein, zwei Tage", 9, "Respektable Durststrecke"],
+    ["Eine Woche", 14, "Fast schon Wüstenprofi"], ["Ich trinke gar keinen", 18, "Praktisch selbst ein Kamel"] ] },
+  { id: "dance", type: "choice", q: "Wie tanzt du?", hint: "Auch Kamele schunkeln, wenn keiner hinsieht.", options: [
+    ["Wie ein Kamel auf Glatteis", 10, "Mutig – das zählt"], ["Solide im Takt", 11, "Verlässlich wie der Sonnenaufgang"],
+    ["Die Tanzfläche gehört mir", 15, "Die ganze Karawane tanzt mit"] ] },
+  { id: "humor", type: "range", q: "Wie lustig bist du – ganz ehrlich?", hint: "1 = ernst wie ein Steuerbescheid, 10 = Lagerfeuer-Legende.", min: 1, max: 10, value: 7, unit: "" },
+];
+
+const answers = {};
+let step = 0;
+const $ = (id) => document.getElementById(id);
+
+function render() {
+  const q = QUESTIONS[step];
+  $("bar").style.width = `${(step / QUESTIONS.length) * 100}%`;
+  $("stepNo").textContent = `Frage ${step + 1} von ${QUESTIONS.length}`;
+  $("question").textContent = q.q;
+  $("hint").textContent = q.hint;
+  $("error").textContent = "";
+  $("back").style.visibility = step === 0 ? "hidden" : "visible";
+  $("next").textContent = step === QUESTIONS.length - 1 ? "Kamele zählen" : "Weiter";
+  const field = $("field");
+  field.innerHTML = "";
+  if (q.type === "text") {
+    const input = Object.assign(document.createElement("input"), { type: "text", id: "in", placeholder: q.placeholder, maxLength: 40, autocomplete: "given-name" });
+    input.setAttribute("aria-label", q.q);
+    input.value = answers[q.id] || "";
+    field.append(input);
+    input.focus();
+  } else if (q.type === "range") {
+    const row = document.createElement("div");
+    row.className = "range-row";
+    const input = Object.assign(document.createElement("input"), { type: "range", id: "in", min: q.min, max: q.max, value: answers[q.id] ?? q.value });
+    input.setAttribute("aria-label", q.q);
+    const out = Object.assign(document.createElement("output"), { className: "range-value" });
+    const show = () => { out.textContent = `${input.value}${q.unit ? " " + q.unit : ""}`; };
+    input.addEventListener("input", show);
+    show();
+    row.append(input, out);
+    field.append(row);
+    input.focus();
+  } else {
+    const grid = document.createElement("div");
+    grid.className = "options";
+    grid.setAttribute("role", "radiogroup");
+    grid.setAttribute("aria-label", q.q);
+    q.options.forEach(([label], i) => {
+      const wrap = document.createElement("div");
+      wrap.className = "option";
+      const id = `${q.id}-${i}`;
+      const input = Object.assign(document.createElement("input"), { type: "radio", name: q.id, id, value: i, checked: answers[q.id] === i });
+      input.addEventListener("change", () => { answers[q.id] = i; $("error").textContent = ""; });
+      input.addEventListener("dblclick", next);
+      const lab = Object.assign(document.createElement("label"), { htmlFor: id, textContent: label });
+      wrap.append(input, lab);
+      grid.append(wrap);
+    });
+    field.append(grid);
+    (grid.querySelector("input:checked") || grid.querySelector("input")).focus();
+  }
+}
+
+function collect() {
+  const q = QUESTIONS[step];
+  if (q.type === "text") {
+    const v = $("in").value.trim();
+    if (!v) { $("error").textContent = "Ohne Namen kein Kamel."; return false; }
+    answers[q.id] = v;
+  } else if (q.type === "range") {
+    answers[q.id] = Number($("in").value);
+  } else if (answers[q.id] === undefined) {
+    $("error").textContent = "Bitte wähle eine Antwort.";
+    return false;
+  }
+  return true;
+}
+
+function next() {
+  if (!collect()) return;
+  if (step < QUESTIONS.length - 1) { step++; render(); } else { showResult(); }
+}
+
+// Same name always gets the same charisma bonus, so nobody can re-roll their result.
+function nameBonus(name) {
+  let h = 0;
+  for (const c of name.toLowerCase()) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return 3 + (h % 13);
+}
+
+function calculate() {
+  const rows = [["Grundausstattung Mensch", 20, "Jeder startet mit einer kleinen Herde"]];
+  const h = answers.height;
+  rows.push([`Körpergröße ${h} cm`, 5 + Math.round((Math.min(h, 200) - 140) / 4), h >= 185 ? "Sieht die nächste Oase zuerst" : h <= 160 ? "Perfekte Höhe zum Kamel-Aufsteigen" : "Ideale Dünen-Übersicht"]);
+  for (const id of ["eyes", "school", "cook", "hobby", "coffee", "dance"]) {
+    const [label, value, comment] = QUESTIONS.find((q) => q.id === id).options[answers[id]];
+    rows.push([label, value, comment]);
+  }
+  rows.push([`Humor ${answers.humor}/10`, answers.humor * 2, answers.humor >= 8 ? "Bringt sogar Kamele zum Grinsen" : "Trockener Humor – passt in die Wüste"]);
+  rows.push([`Charisma von „${answers.name}“`, nameBonus(answers.name), "Der Name klingt nach Abenteuer"]);
+  return { rows, total: rows.reduce((s, r) => s + r[1], 0) };
+}
+
+function tierFor(total) {
+  if (total >= 165) return "Fata Morgana – zu gut, um wahr zu sein";
+  if (total >= 150) return "Oasen-Legende";
+  if (total >= 135) return "Karawanenführer:in";
+  if (total >= 120) return "Dünenwanderer:in";
+  return "Sandkorn mit viel Potenzial";
+}
+
+function showResult() {
+  const { rows, total } = calculate();
+  $("bar").style.width = "100%";
+  $("quiz").hidden = true;
+  $("result").hidden = false;
+  $("resultName").textContent = `${answers.name}, du bist wert:`;
+  $("tier").textContent = tierFor(total);
+  const full = Math.floor(total / 10);
+  const camel = '<svg class="camel" aria-hidden="true"><use href="#camel"/></svg>';
+  $("herd").innerHTML = `${camel.repeat(full)}<small>(ein Kamel = 10 Kamele)</small>`;
+  $("breakdown").innerHTML = "";
+  for (const [label, value, comment] of rows) {
+    const li = document.createElement("li");
+    const left = document.createElement("span");
+    left.innerHTML = `<strong></strong><br><small></small>`;
+    left.querySelector("strong").textContent = label;
+    left.querySelector("small").textContent = comment;
+    const right = document.createElement("b");
+    right.textContent = `+${value}`;
+    li.append(left, right);
+    $("breakdown").append(li);
+  }
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { $("count").textContent = total; }
+  else {
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / 1400);
+      $("count").textContent = Math.round(total * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  $("result").dataset.total = total;
+  $("share").focus();
+}
+
+async function share() {
+  const text = `Laut Kamele-Rechner bin ich ${$("result").dataset.total} Kamele wert 🐪 (${$("tier").textContent}). Und du?`;
+  const url = location.href.split("#")[0];
+  try {
+    if (navigator.share) { await navigator.share({ title: "Kamele-Rechner", text, url }); return; }
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    $("shareMsg").textContent = "Text kopiert – jetzt einfügen und angeben.";
+  } catch (e) {
+    if (e && e.name !== "AbortError") $("shareMsg").textContent = "Teilen ging nicht – mach einfach einen Screenshot.";
+  }
+}
+
+$("next").addEventListener("click", next);
+$("back").addEventListener("click", () => { if (step > 0) { collect(); step--; render(); } });
+$("again").addEventListener("click", () => { step = 0; $("result").hidden = true; $("quiz").hidden = false; $("shareMsg").textContent = ""; render(); });
+$("share").addEventListener("click", share);
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("quiz").hidden) { e.preventDefault(); next(); } });
+render();
+</script>
+</body>
+</html>

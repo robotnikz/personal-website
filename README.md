@@ -29,6 +29,7 @@ The site presents the full professional profile: delivery leadership experience,
 ```
 index.html, site.css, favicon.svg   ← working copies (edit these)
 images/, previews/                  ← assets (portrait, project visuals, og:image)
+kamele/index.html                   ← camel calculator (fun page at /kamele/, not linked from the site, noindex)
 docs/                               ← GitHub Pages deploy folder (served at www.halbei.com)
 ```
 
@@ -38,6 +39,7 @@ GitHub Pages serves the site **from the `docs/` folder** (the custom domain is c
 cp index.html site.css favicon.svg docs/
 cp images/* docs/images/
 cp previews/* docs/previews/
+mkdir -p docs/kamele && cp kamele/index.html docs/kamele/
 ```
 
 > If root and `docs/` drift apart, the live site silently lags behind — this has happened before, so always sync.
